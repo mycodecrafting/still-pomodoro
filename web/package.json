@@ -1,0 +1,25 @@
+{
+  "name": "still-web",
+  "private": true,
+  "packageManager": "pnpm@10.34.3",
+  "type": "module",
+  "scripts": {
+    "source": "cd .. && zip -q -FS web/public/Still.zip Package.swift Sources/Still/*.swift Tests/StillTests/*.swift scripts/build.sh scripts/icon.swift",
+    "dev": "pnpm run source && vite",
+    "build": "pnpm run source && tsc && vite build",
+    "preview": "vite preview",
+    "test": "pnpm run build && node check.js"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "playwright": "^1.66.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

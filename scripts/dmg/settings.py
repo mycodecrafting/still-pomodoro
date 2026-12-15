@@ -1,0 +1,10 @@
+format = "UDZO"
+app = defines["app"]
+files = [app]
+symlinks = {"Applications": "/Applications"}
+icon = app + "/Contents/Resources/AppIcon.icns"
+background = ".build/dmg/background.png"
+window_rect = ((420, 250), (680, 494))
+icon_size = 96
+text_size = 14
+icon_locations = {"Still.app": (185, 205), "Applications": (495, 205)}

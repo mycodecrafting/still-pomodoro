@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Still — Cypress</title>
+  <circle cx="16" cy="21" r="10" fill="#ed993f"/>
+  <path fill="#495832" d="M31 46C21 40 29 2 34 2S46 40 36 46V52H31ZM48 42C40 37 47 11 51 11S62 37 53 42V48H48Z"/>
+  <path fill="#495832" d="M3 50Q39 53 62 39C55 62 24 71 3 50"/>
+  <path fill="#94a361" d="M2 46Q9 35 25 44Q14 47 2 46"/>
+</svg>

@@ -1,0 +1,68 @@
+/* The widget, drawn from the same geometry as AttachmentShape in WidgetView.swift. */
+.slab {
+  --accent: #ffb580; --d: 1px;
+  position: absolute; width: 248px; height: 52px; color: #f6f1e4; z-index: 2; letter-spacing: 0;
+  transform: translate(var(--tx, 0), var(--ty, 0)) scale(var(--scale)) translate(var(--sx, 0), var(--sy, 0));
+  transition: transform .6s cubic-bezier(.3, 1.15, .45, 1);
+}
+.slab.v { width: 64px; height: 224px; }
+
+.slab.break { --accent: #9ee3c2; }
+.slab.folded { --d: 3.5px; }
+.slab[data-edge="top"] { top: 0; left: 50%; --tx: -50%; transform-origin: 50% 0; --dir: to bottom; }
+.slab[data-edge="bottom"] { bottom: 0; left: 50%; --tx: -50%; transform-origin: 50% 100%; --dir: to top; }
+.slab[data-edge="left"] { left: 0; top: 50%; --ty: -50%; transform-origin: 0 50%; --dir: to right; }
+.slab[data-edge="right"] { right: 0; top: 50%; --ty: -50%; transform-origin: 100% 50%; --dir: to left; }
+.slab.folded[data-edge="top"] { --sy: -42px; }
+.slab.folded[data-edge="bottom"] { --sy: 42px; }
+.slab.folded[data-edge="left"] { --sx: -54px; }
+.slab.folded[data-edge="right"] { --sx: 54px; }
+.surface { position: absolute; inset: 0; background: linear-gradient(var(--dir), transparent, rgba(255, 255, 255, .05)), #000; }
+.slab:hover .surface { background: linear-gradient(var(--dir), transparent, rgba(255, 255, 255, .09)), #000; }
+.outline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.outline path { fill: none; stroke: #fff; stroke-opacity: .13; stroke-width: 1; vector-effect: non-scaling-stroke; transition: stroke-opacity .25s; }
+.slab:hover .outline path { stroke-opacity: .22; }
+.lip { position: absolute; border-radius: 2px; background: color-mix(in srgb, var(--accent) 10%, transparent); transition: height .3s, width .3s, top .3s, bottom .3s, left .3s, right .3s, background .45s; }
+.lip i { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--accent); box-shadow: 0 0 6px var(--accent); transition: background .45s; }
+.slab:not(.v) .lip { left: 30px; right: 30px; height: 2px; }
+.slab:not(.v) .lip i { width: calc(var(--left) * 100%); }
+.slab.v .lip { top: 30px; bottom: 30px; width: 2px; }
+.slab.v .lip i { height: calc(var(--left) * 100%); }
+.slab.folded .lip { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+.slab.folded:not(.v) .lip { height: 3px; }
+.slab.folded.v .lip { width: 3px; }
+[data-edge="top"] .lip { bottom: var(--d); }
+[data-edge="bottom"] .lip { top: var(--d); }
+[data-edge="left"] .lip { right: var(--d); }
+[data-edge="right"] .lip { left: var(--d); }
+.body { position: absolute; inset: 0; display: flex; align-items: center; gap: 13px; padding: 0 25px; transition: opacity .3s; }
+.slab.v .body { flex-direction: column; gap: 10px; padding: 24px 0; }
+.slab.folded .body { opacity: 0; pointer-events: none; }
+.emblem { width: 30px; height: 30px; flex: none; position: relative; }
+.emblem svg { width: 100%; height: 100%; overflow: visible; }
+.emblem svg * { transition: stroke .45s, fill .45s; }
+.emblem .glow { position: absolute; inset: -2px; border-radius: 50%; background: var(--accent); opacity: 0; filter: blur(8px); transition: opacity .35s; }
+.slab.running .emblem .glow { opacity: .3; }
+.ring { filter: drop-shadow(0 0 1px var(--accent)); }
+.slab.running .ring { filter: drop-shadow(0 0 3px var(--accent)); }
+.time { display: flex; flex-direction: column; line-height: 1; }
+.digits, .vtime { font: 400 26px/1 ui-serif, "New York", Georgia, serif; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.phase { font: 600 7px system-ui; letter-spacing: 2.2px; color: var(--accent); opacity: .9; margin-top: 4px; transition: color .45s; }
+.vtime { display: flex; flex-direction: column; align-items: center; }
+.vtime i { width: 12px; height: 1.5px; border-radius: 1px; margin: 3px 0; background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.vtime span + i + span { opacity: .55; }
+.sessions { display: flex; gap: 4px; }
+.sessions i { width: 3px; height: 3px; border-radius: 2px; background: rgba(246, 241, 228, .16); }
+.sessions i.on { background: var(--accent); width: 8px; }
+.spacer { flex: 1; }
+.play {
+  width: 30px; height: 30px; flex: none; border-radius: 50%; border: 1.5px solid transparent; padding: 0;
+  display: grid; place-items: center; background: var(--accent); color: #000;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 35%, transparent);
+  transition: background .35s, border-color .35s, box-shadow .25s, transform .25s cubic-bezier(.3, 1.6, .5, 1);
+}
+.slab:hover .play { transform: scale(1.05); box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 55%, transparent); }
+.play:active { transform: scale(.88) !important; }
+.slab.running .play { background: transparent; color: var(--accent); box-shadow: none; border-color: color-mix(in srgb, var(--accent) 32%, transparent); }
+.slab.running:hover .play { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+.play svg { width: 10px; height: 10px; }
