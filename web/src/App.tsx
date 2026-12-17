@@ -1,8 +1,7 @@
 import logo from "./assets/still.svg";
 import { TimerDemo } from "./TimerDemo";
 
-// Placeholder until the notarized DMG is published.
-const dmg = "https://downloads.example.com/Still.dmg";
+const dmg = "https://github.com/mycodecrafting/still-pomodoro/releases/latest/download/Still.dmg";
 
 function Brand() {
   return (

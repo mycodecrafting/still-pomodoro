@@ -45,13 +45,13 @@ Set `STILL_SNAPSHOTS` to a directory to export layout images from the tests.
    xcrun notarytool store-credentials Still --apple-id "you@example.com" --team-id "TEAM_ID"
    ```
 
-3. Build, notarize and publish to R2 (run `npx wrangler login` first; the bucket defaults to `still-downloads`, override with `STILL_R2_BUCKET`):
+3. Build, notarize, and publish a GitHub release (needs `gh auth login`):
 
    ```sh
    make release VERSION=1.2.0 && make publish
    ```
 
-The release build signs, notarizes, staples, and checks Gatekeeper, then writes `dist/release/Still.dmg`. A failed build leaves the previous release in place. Publishing uploads it as both `Still-<version>.dmg` and `Still.dmg`.
+The release build signs, notarizes, staples, and checks Gatekeeper, then writes `dist/release/Still.dmg`. A failed build leaves the previous release in place. Publishing tags the current commit `v<version>`, pushes the tag, and creates a GitHub release with `Still.dmg` attached. The website links to the latest release's `Still.dmg`.
 
 ## Website
 
