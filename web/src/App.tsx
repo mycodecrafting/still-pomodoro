@@ -1,11 +1,11 @@
 import { useRef } from "react";
+import logo from "./assets/still.svg";
 import { InstallDialog } from "./InstallDialog";
 import { TimerDemo } from "./TimerDemo";
-import logo from "./assets/still.svg";
 
 function Brand() {
   return (
-    <a className="brand" href="#">
+    <a className="brand" href="#top">
       <img src={logo} alt="" />
       Still
     </a>

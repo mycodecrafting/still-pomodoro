@@ -1,5 +1,6 @@
-import XCTest
 import SwiftUI
+import XCTest
+
 @testable import Still
 
 final class AppearanceTests: XCTestCase {
@@ -14,10 +15,13 @@ final class AppearanceTests: XCTestCase {
         for edge in ["Top", "Bottom", "Left", "Right"] {
             model.edge = edge
             if let directory = ProcessInfo.processInfo.environment["STILL_SNAPSHOTS"] {
-                let size = Attachment.frame(edge: edge, screen: NSRect(x: 0, y: 0, width: 1440, height: 900), offset: 0.75).size
+                let size = Attachment.frame(
+                    edge: edge, screen: NSRect(x: 0, y: 0, width: 1440, height: 900), offset: 0.75
+                ).size
                 let idle = model.timer
                 model.timer = running
-                let renderer = ImageRenderer(content: WidgetView(model: model).frame(width: size.width, height: size.height))
+                let renderer = ImageRenderer(
+                    content: WidgetView(model: model).frame(width: size.width, height: size.height))
                 renderer.scale = 3
                 let image = try XCTUnwrap(renderer.nsImage)
                 let bitmap = try XCTUnwrap(NSBitmapImageRep(data: XCTUnwrap(image.tiffRepresentation)))
@@ -26,14 +30,17 @@ final class AppearanceTests: XCTestCase {
                 model.folded = true
                 let tab = ImageRenderer(content: WidgetView(model: model).frame(width: size.width, height: size.height))
                 tab.scale = 3
-                let tabBitmap = try XCTUnwrap(NSBitmapImageRep(data: XCTUnwrap(XCTUnwrap(tab.nsImage).tiffRepresentation)))
+                let tabBitmap = try XCTUnwrap(
+                    NSBitmapImageRep(data: XCTUnwrap(XCTUnwrap(tab.nsImage).tiffRepresentation)))
                 try XCTUnwrap(tabBitmap.representation(using: .png, properties: [:]))
                     .write(to: URL(fileURLWithPath: directory).appendingPathComponent("\(edge)-folded.png"))
                 model.folded = false
                 model.timer = idle
             }
-            let size = Attachment.frame(edge: edge, screen: NSRect(x: 0, y: 0, width: 1440, height: 900), offset: 0.75).size
-            let renderer = ImageRenderer(content: WidgetView(model: model).frame(width: size.width, height: size.height))
+            let size = Attachment.frame(edge: edge, screen: NSRect(x: 0, y: 0, width: 1440, height: 900), offset: 0.75)
+                .size
+            let renderer = ImageRenderer(
+                content: WidgetView(model: model).frame(width: size.width, height: size.height))
             renderer.scale = 3
             let image = try XCTUnwrap(renderer.nsImage)
             XCTAssertEqual(image.size, size)

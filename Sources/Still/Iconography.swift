@@ -19,10 +19,15 @@ enum Iconography {
     static func statusImage(phase: TimerState.Phase) -> NSImage {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
             guard let c = NSGraphicsContext.current?.cgContext else { return false }
-            let center = CGPoint(x: 9, y: 9), gap = 0.42
-            c.setStrokeColor(.black); c.setFillColor(.black)
-            c.setLineWidth(1.7); c.setLineCap(.round)
-            c.addArc(center: center, radius: 6.9, startAngle: .pi / 2 + gap, endAngle: .pi / 2 - gap + 2 * .pi, clockwise: false)
+            let center = CGPoint(x: 9, y: 9)
+            let gap = 0.42
+            c.setStrokeColor(.black)
+            c.setFillColor(.black)
+            c.setLineWidth(1.7)
+            c.setLineCap(.round)
+            c.addArc(
+                center: center, radius: 6.9, startAngle: .pi / 2 + gap, endAngle: .pi / 2 - gap + 2 * .pi,
+                clockwise: false)
             c.strokePath()
             if phase == .focus {
                 c.fillEllipse(in: CGRect(x: 9 - 2.1, y: 9 - 2.1, width: 4.2, height: 4.2))

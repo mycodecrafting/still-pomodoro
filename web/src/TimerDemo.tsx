@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { useTimer } from "./useTimer";
 import "./timer.css";
 
@@ -75,6 +75,7 @@ export function TimerDemo() {
   const [keyboard, setKeyboard] = useState(false);
   const [folded, setFolded] = useState(false);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: moving to a new edge restarts the fold timer.
   useEffect(() => {
     setFolded(false);
     if (!running || hover || keyboard) return;

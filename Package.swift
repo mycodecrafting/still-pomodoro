@@ -7,6 +7,6 @@ let package = Package(
     products: [.executable(name: "Still", targets: ["Still"])],
     targets: [
         .executableTarget(name: "Still"),
-        .testTarget(name: "StillTests", dependencies: ["Still"])
+        .testTarget(name: "StillTests", dependencies: ["Still"]),
     ]
 )

@@ -16,12 +16,18 @@ struct AttachmentShape: InsettableShape {
     var inset: CGFloat = 0
     /// Leaves the bezel side unclosed so a stroke only traces the exposed outline.
     var open = false
-    func inset(by amount: CGFloat) -> AttachmentShape { var s = self; s.inset += amount; return s }
+    func inset(by amount: CGFloat) -> AttachmentShape {
+        var s = self
+        s.inset += amount
+        return s
+    }
     func path(in rect: CGRect) -> Path {
         let rect = rect.insetBy(dx: inset, dy: inset)
         let vertical = Attachment.isVertical(edge)
-        let length = vertical ? rect.height : rect.width, depth = vertical ? rect.width : rect.height
-        let e = max(0, Self.ear - inset), r = max(0, Self.corner - inset)
+        let length = vertical ? rect.height : rect.width
+        let depth = vertical ? rect.width : rect.height
+        let e = max(0, Self.ear - inset)
+        let r = max(0, Self.corner - inset)
         func at(_ a: CGFloat, _ d: CGFloat) -> CGPoint {
             switch edge {
             case "Top": return CGPoint(x: rect.minX + a, y: rect.minY + d)
@@ -69,10 +75,20 @@ struct WidgetView: View {
     private var accent: Color { focus ? Palette.ember : Palette.sage }
     private var shape: AttachmentShape { AttachmentShape(edge: model.edge) }
     private var bezelSide: UnitPoint {
-        switch model.edge { case "Top": return .top; case "Bottom": return .bottom; case "Left": return .leading; default: return .trailing }
+        switch model.edge {
+        case "Top": return .top
+        case "Bottom": return .bottom
+        case "Left": return .leading
+        default: return .trailing
+        }
     }
     private var lipSide: UnitPoint {
-        switch model.edge { case "Top": return .bottom; case "Bottom": return .top; case "Left": return .trailing; default: return .leading }
+        switch model.edge {
+        case "Top": return .bottom
+        case "Bottom": return .top
+        case "Left": return .trailing
+        default: return .leading
+        }
     }
 
     var body: some View {
@@ -96,15 +112,21 @@ struct WidgetView: View {
                 }.padding(.leading, 15).padding(.trailing, 10).padding(.horizontal, AttachmentShape.ear)
             }
         }
-        .opacity(folded ? 0 : 1) // Nothing but the bar shows in the tab.
+        .opacity(folded ? 0 : 1)  // Nothing but the bar shows in the tab.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .foregroundStyle(Palette.paper)
         .background { surface }
         .overlay { lip }
         .clipShape(shape)
-        .overlay { AttachmentShape(edge: model.edge, inset: 0.5, open: true).stroke(.white.opacity(hovering ? 0.22 : 0.13), lineWidth: 1) }
+        .overlay {
+            AttachmentShape(edge: model.edge, inset: 0.5, open: true).stroke(
+                .white.opacity(hovering ? 0.22 : 0.13), lineWidth: 1)
+        }
         .preferredColorScheme(.dark)
-        .onHover { hovering = $0; model.hovering = $0 }
+        .onHover {
+            hovering = $0
+            model.hovering = $0
+        }
         .task(id: folded) {
             settled = false
             try? await Task.sleep(nanoseconds: 650_000_000)
@@ -135,7 +157,8 @@ struct WidgetView: View {
     private var surface: some View {
         ZStack {
             Palette.ink
-            LinearGradient(colors: [.clear, .white.opacity(hovering ? 0.09 : 0.05)], startPoint: bezelSide, endPoint: lipSide)
+            LinearGradient(
+                colors: [.clear, .white.opacity(hovering ? 0.09 : 0.05)], startPoint: bezelSide, endPoint: lipSide)
         }
     }
 
@@ -143,7 +166,7 @@ struct WidgetView: View {
     /// when the slab has slid into the edge.
     private var lip: some View {
         GeometryReader { g in
-            let inset = AttachmentShape.ear + AttachmentShape.corner // Stays within the straight run of the lip.
+            let inset = AttachmentShape.ear + AttachmentShape.corner  // Stays within the straight run of the lip.
             let thickness: CGFloat = folded ? 3 : 2
             let depth: CGFloat = folded ? 5 : 2  // Centred in the visible tab when folded, hugging the lip when out.
             let length = (vertical ? g.size.height : g.size.width) - inset * 2
@@ -154,8 +177,10 @@ struct WidgetView: View {
                     .shadow(color: accent.opacity(0.9), radius: 3)
             }
             .frame(width: vertical ? thickness : length, height: vertical ? length : thickness)
-            .position(x: vertical ? (model.edge == "Right" ? depth : g.size.width - depth) : g.size.width / 2,
-                      y: vertical ? g.size.height / 2 : (model.edge == "Top" ? g.size.height - depth : depth))
+            .position(
+                x: vertical ? (model.edge == "Right" ? depth : g.size.width - depth) : g.size.width / 2,
+                y: vertical ? g.size.height / 2 : (model.edge == "Top" ? g.size.height - depth : depth)
+            )
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: folded)
         }.allowsHitTesting(false).accessibilityHidden(true)
     }
@@ -171,7 +196,7 @@ struct WidgetView: View {
                 .shadow(color: accent.opacity(running ? 0.7 : 0.25), radius: running ? 4 : 1)
             PhaseMark(phase: model.timer.phase, color: accent)
         }.frame(width: 30, height: 30)
-        .accessibilityHidden(true)
+            .accessibilityHidden(true)
     }
 
     private var time: some View {
@@ -190,15 +215,17 @@ struct WidgetView: View {
         .monospacedDigit().tracking(-0.5)
         .fixedSize()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(model.timer.phase.title), \(model.timer.display) remaining, \(running ? "running" : "paused")")
+        .accessibilityLabel(
+            "\(model.timer.phase.title), \(model.timer.display) remaining, \(running ? "running" : "paused")")
     }
 
     private var sessionMarks: some View {
-        let cycles = model.timer.cycles, done = model.timer.completed % cycles
+        let cycles = model.timer.cycles
+        let done = model.timer.completed % cycles
         return HStack(spacing: 4) {
             ForEach(0..<cycles, id: \.self) { index in
                 Capsule().fill(index < done ? accent : Palette.paper.opacity(0.16))
-                    .frame(width: index < done && cycles <= 5 ? 8 : 3, height: 3) // Wide marks only while they fit.
+                    .frame(width: index < done && cycles <= 5 ? 8 : 3, height: 3)  // Wide marks only while they fit.
             }
         }.accessibilityLabel("\(model.timer.completed) sessions completed")
     }
@@ -226,7 +253,9 @@ struct WidgetView: View {
     }
 
     private var moreMenu: some View {
-        Menu { menuItems } label: {
+        Menu {
+            menuItems
+        } label: {
             Image(systemName: "ellipsis").font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Palette.paper.opacity(0.8)).opacity(hovering && settled ? 1 : 0)
                 .frame(width: 22, height: 22)
@@ -258,8 +287,11 @@ struct StatusLabel: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(nsImage: Iconography.statusImage(phase: model.timer.phase))
-            if model.timer.isRunning { Text(model.timer.display).monospacedDigit() }
-            else if model.awaiting { Text(model.timer.phase == .focus ? "Focus" : "Breathe") }
+            if model.timer.isRunning {
+                Text(model.timer.display).monospacedDigit()
+            } else if model.awaiting {
+                Text(model.timer.phase == .focus ? "Focus" : "Breathe")
+            }
         }
     }
 }

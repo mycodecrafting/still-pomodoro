@@ -14,7 +14,7 @@ struct SettingsView: View {
                 }
                 DeskPreview(model: model).frame(height: 150)
             }
-            .padding(.horizontal, 24).padding(.top, 34) // Clears the traffic lights under the transparent title bar.
+            .padding(.horizontal, 24).padding(.top, 34)  // Clears the traffic lights under the transparent title bar.
             Form {
                 Section {
                     duration("Focus", $model.timer.focusMinutes, 1...120)
@@ -23,16 +23,21 @@ struct SettingsView: View {
                     LabeledContent("Sessions before a long break") {
                         HStack(spacing: 10) {
                             Text("\(model.timer.cycles)").monospacedDigit().foregroundStyle(.secondary)
-                            Stepper("Sessions before a long break", value: $model.timer.cycles, in: 2...8).labelsHidden()
+                            Stepper("Sessions before a long break", value: $model.timer.cycles, in: 2...8)
+                                .labelsHidden()
                         }
                     }.onChange(of: model.timer.cycles) { _ in model.saveRhythm() }
-                } header: { Text("Rhythm") } footer: {
+                } header: {
+                    Text("Rhythm")
+                } footer: {
                     Text("Changing a duration resets the current timer.")
                 }
                 Section {
                     Toggle("Start breaks automatically", isOn: $model.timer.autoStartBreaks)
                     Toggle("Start focus automatically", isOn: $model.timer.autoStartFocus)
-                } header: { Text("Flow") } footer: {
+                } header: {
+                    Text("Flow")
+                } footer: {
                     Text("Otherwise each session waits for you to press play.")
                 }
                 .onChange(of: model.timer.autoStartBreaks) { _ in model.saveRhythm() }
@@ -50,8 +55,12 @@ struct SettingsView: View {
                 Section {
                     Toggle("Notify when a session ends", isOn: $model.notify)
                     Toggle("Gentle completion chime", isOn: $model.sound)
-                } header: { Text("Alerts") } footer: {
-                    Text("The timer also stays out and names the phase in the menu bar until you start the next session.")
+                } header: {
+                    Text("Alerts")
+                } footer: {
+                    Text(
+                        "The timer also stays out and names the phase in the menu bar until you start the next session."
+                    )
                 }
                 Section {
                     Toggle("Show in menu bar", isOn: $menuBar)
@@ -88,11 +97,14 @@ private struct DeskPreview: View {
             let screen = NSRect(x: 0, y: 0, width: g.size.width / scale, height: g.size.height / scale)
             let frame = Attachment.frame(edge: model.edge, screen: screen, offset: model.offset)
             ZStack {
-                LinearGradient(colors: [Color(red: 0.20, green: 0.22, blue: 0.30), Color(red: 0.08, green: 0.09, blue: 0.13)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-                RadialGradient(colors: [Palette.ember.opacity(0.18), .clear], center: .init(x: 0.7, y: 0.15),
-                               startRadius: 0, endRadius: g.size.width * 0.6)
-                Capsule().fill(.white.opacity(0.10)).frame(width: g.size.width * 0.5, height: 5).offset(y: -g.size.height / 2 + 9)
+                LinearGradient(
+                    colors: [Color(red: 0.20, green: 0.22, blue: 0.30), Color(red: 0.08, green: 0.09, blue: 0.13)],
+                    startPoint: .topLeading, endPoint: .bottomTrailing)
+                RadialGradient(
+                    colors: [Palette.ember.opacity(0.18), .clear], center: .init(x: 0.7, y: 0.15),
+                    startRadius: 0, endRadius: g.size.width * 0.6)
+                Capsule().fill(.white.opacity(0.10)).frame(width: g.size.width * 0.5, height: 5).offset(
+                    y: -g.size.height / 2 + 9)
                 WidgetView(model: model, preview: true)
                     .frame(width: frame.width, height: frame.height)
                     .shadow(color: .black.opacity(0.45), radius: 10, y: 4)
@@ -104,7 +116,9 @@ private struct DeskPreview: View {
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.10), lineWidth: 1))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.10), lineWidth: 1)
+        )
         .accessibilityLabel("Preview of the timer on the \(model.edge.lowercased()) edge")
     }
 }

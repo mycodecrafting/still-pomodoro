@@ -8,9 +8,12 @@
     "dev": "pnpm run source && vite",
     "build": "pnpm run source && tsc && vite build",
     "preview": "vite preview",
-    "test": "pnpm run build && node check.js"
+    "test": "pnpm run build && node check.js",
+    "lint": "biome check && tsc",
+    "format": "biome check --write"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",

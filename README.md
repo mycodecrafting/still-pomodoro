@@ -40,6 +40,28 @@ xcrun notarytool store-credentials Still --apple-id "you@example.com" --team-id 
 
 Run `./scripts/dmg.sh --release` on macOS. It signs a clean app with the hardened runtime and a secure timestamp, signs the DMG, submits it to Apple, and waits for acceptance. It staples and validates the ticket and checks Gatekeeper before writing `dist/release/Still.dmg`. Distribute only that file after a successful build. A failed release leaves any previous release intact.
 
+### Publishing
+
+`./scripts/publish.sh` uploads `dist/release/Still.dmg` to the `still-downloads` R2 bucket (override with `STILL_R2_BUCKET`) as both `Still-<version>.dmg` and `Still.dmg`, reading the version from the app inside the image. Locally, run `npx wrangler login` once, then:
+
+```sh
+STILL_VERSION=1.2.0 ./scripts/dmg.sh --release && ./scripts/publish.sh
+```
+
+Pushing a tag such as `v1.2.0` runs `.github/workflows/release.yml`, which tests, builds the release DMG with the tag's version, and runs the same publish script.
+
+Export the Developer ID Application certificate with its private key from Keychain Access as a `.p12`, then add the repository secrets:
+
+```sh
+base64 -i DeveloperID.p12 | gh secret set DEVELOPER_ID_P12
+gh secret set DEVELOPER_ID_P12_PASSWORD
+gh secret set APPLE_ID
+gh secret set APPLE_TEAM_ID
+gh secret set APPLE_APP_PASSWORD
+gh secret set CLOUDFLARE_ACCOUNT_ID
+gh secret set CLOUDFLARE_API_TOKEN   # R2 object read & write on the bucket
+```
+
 ## Website
 
 The landing page is a React and TypeScript app built with Vite in `web/`. The page components and timer logic live in `web/src/`. Use Node.js 22.12+, pnpm 10.34.3 and the `zip` command from a full checkout. Development and production builds package the Swift sources, tests and build scripts into the downloadable `Still.zip`. Building the site does not require Xcode.
@@ -50,17 +72,18 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Run `pnpm build` to type-check and bundle for production and `pnpm preview` to inspect it locally. Run `pnpm test` to build and check the site in an installed copy of Google Chrome.
+Run `pnpm lint` to check formatting, lint with Biome and type-check, and `pnpm format` to apply Biome's fixes. Run `pnpm build` to type-check and bundle for production and `pnpm preview` to inspect it locally. Run `pnpm test` to build and check the site in an installed copy of Google Chrome.
 
 For static hosting, run `cd web && pnpm install --frozen-lockfile && pnpm build` from the repository root and publish only `web/dist/`. The generated URLs work at the domain root or under a subdirectory.
 
 ## Checks
 
 ```sh
-CLANG_MODULE_CACHE_PATH="$PWD/.build/clang-cache" \
-SWIFTPM_MODULECACHE_OVERRIDE="$PWD/.build/module-cache" \
-swift test --disable-sandbox --cache-path "$PWD/.build/cache"
+make check    # swift format lint, a warnings-as-errors build, tests, and the web lint
+make format   # apply swift format in place
 ```
+
+Formatting uses the `swift format` bundled with Xcode 16 and later, configured in `.swift-format`. `make app`, `make dmg`, `make release VERSION=1.2.0` and `make publish` wrap the scripts below.
 
 Tests cover pause/resume, sleep recovery, break cadence, auto-start, adjustable cycles, skips, reset, physical edge placement, notch avoidance, secondary display origins, and rendering all four orientations. Set `STILL_SNAPSHOTS` to an existing directory to export layout images for idle and mid-session states; SwiftUI's ImageRenderer does not capture AppKit-backed controls such as the ellipsis menu or the settings form.
 

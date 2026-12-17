@@ -2,7 +2,8 @@ import Foundation
 
 // simplify: Sessions live for this launch; persist a snapshot here if relaunch recovery is needed.
 struct TimerState: Equatable {
-    enum Phase: String { case focus, shortBreak, longBreak
+    enum Phase: String {
+        case focus, shortBreak, longBreak
         var title: String {
             switch self {
             case .focus: return "Focus"
@@ -32,8 +33,12 @@ struct TimerState: Equatable {
         return String(format: "%02d:%02d", seconds / 60, seconds % 60)
     }
     mutating func toggle(now: Date = Date()) {
-        if let deadline { remaining = max(0, deadline.timeIntervalSince(now)); self.deadline = nil }
-        else { deadline = now.addingTimeInterval(remaining) }
+        if let deadline {
+            remaining = max(0, deadline.timeIntervalSince(now))
+            self.deadline = nil
+        } else {
+            deadline = now.addingTimeInterval(remaining)
+        }
     }
     @discardableResult mutating func tick(now: Date = Date()) -> Bool {
         guard let deadline else { return false }
@@ -43,12 +48,17 @@ struct TimerState: Equatable {
         if phase == .focus ? autoStartFocus : autoStartBreaks { self.deadline = now.addingTimeInterval(remaining) }
         return true
     }
-    mutating func reset() { deadline = nil; remaining = duration }
+    mutating func reset() {
+        deadline = nil
+        remaining = duration
+    }
     mutating func advance(completedSession: Bool = false) {
         if phase == .focus {
             if completedSession { completed += 1 }
             phase = completedSession && completed % cycles == 0 ? .longBreak : .shortBreak
-        } else { phase = .focus }
+        } else {
+            phase = .focus
+        }
         reset()
     }
 }

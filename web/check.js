@@ -11,13 +11,13 @@ try {
   await page.clock.install();
   await page.goto(server.resolvedUrls.local[0]);
   await page.waitForSelector(".digits");
-  await page.evaluate(() => Promise.all(Array.from(document.images, image => image.decode())));
+  await page.evaluate(() => Promise.all(Array.from(document.images, (image) => image.decode())));
   await page.evaluate(() => document.fonts.ready);
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     for (const edge of ["right", "bottom", "left", "top"]) {
-      await page.click("#edges [data-edge=" + edge + "]");
+      await page.click(`#edges [data-edge=${edge}]`);
       const display = await page.locator(".display").boundingBox();
       const timer = await page.locator("#timer").boundingBox();
       assert(timer.x >= display.x - 1 && timer.y >= display.y - 1);
@@ -51,20 +51,17 @@ try {
   await page.keyboard.press("Space");
   await page.click("header [aria-haspopup=dialog]");
   assert(await page.isVisible("dialog"));
-  const [download] = await Promise.all([
-    page.waitForEvent("download"),
-    page.click("dialog a[download]")
-  ]);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("dialog a[download]")]);
   assert.deepEqual(await readFile(await download.path()), await readFile("public/Still.zip"));
   await page.keyboard.press("Escape");
-  assert(!await page.isVisible("dialog"));
+  assert(!(await page.isVisible("dialog")));
 
   await page.click('nav a[href="#how"]');
   assert.equal(await page.locator("#how article").count(), 3);
   await page.click('nav a[href="#faq"]');
   await page.click("#faq details:first-child summary");
   for (const section of ["#faq", "footer", ".intro"]) {
-    await page.click(section + " [aria-haspopup=dialog]");
+    await page.click(`${section} [aria-haspopup=dialog]`);
     assert(await page.isVisible("dialog"));
     await page.click("dialog [aria-label=Close]");
   }

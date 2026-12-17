@@ -1,4 +1,5 @@
 import XCTest
+
 @testable import Still
 
 final class TimerStateTests: XCTestCase {
@@ -12,7 +13,7 @@ final class TimerStateTests: XCTestCase {
         XCTAssertEqual(timer.remaining, 1410)
         XCTAssertFalse(timer.tick(now: start.addingTimeInterval(500)))
         timer.toggle(now: start.addingTimeInterval(600))
-        XCTAssertTrue(timer.tick(now: start.addingTimeInterval(3000))) // Waking from sleep completes once.
+        XCTAssertTrue(timer.tick(now: start.addingTimeInterval(3000)))  // Waking from sleep completes once.
         XCTAssertEqual(timer.completed, 1)
         XCTAssertEqual(timer.phase, .shortBreak)
         XCTAssertFalse(timer.isRunning)
@@ -27,7 +28,7 @@ final class TimerStateTests: XCTestCase {
         XCTAssertEqual(timer.phase, .longBreak)
         XCTAssertEqual(timer.display, "15:00")
         timer.advance()
-        timer.advance() // Skips do not earn a completed focus session.
+        timer.advance()  // Skips do not earn a completed focus session.
         XCTAssertEqual(timer.completed, 4)
         timer.focusMinutes = 45
         timer.advance()
@@ -46,15 +47,15 @@ final class TimerStateTests: XCTestCase {
         timer.toggle(now: start)
         XCTAssertTrue(timer.tick(now: start.addingTimeInterval(1500)))
         XCTAssertEqual(timer.phase, .shortBreak)
-        XCTAssertTrue(timer.isRunning) // The break began on its own.
+        XCTAssertTrue(timer.isRunning)  // The break began on its own.
         XCTAssertEqual(timer.display, "05:00")
         XCTAssertTrue(timer.tick(now: start.addingTimeInterval(1800)))
         XCTAssertEqual(timer.phase, .focus)
-        XCTAssertFalse(timer.isRunning) // Focus still waits without autoStartFocus.
+        XCTAssertFalse(timer.isRunning)  // Focus still waits without autoStartFocus.
         timer.autoStartFocus = true
         timer.toggle(now: start)
         XCTAssertTrue(timer.tick(now: start.addingTimeInterval(1500)))
-        XCTAssertEqual(timer.phase, .longBreak) // Second completed session with cycles = 2.
+        XCTAssertEqual(timer.phase, .longBreak)  // Second completed session with cycles = 2.
         XCTAssertTrue(timer.tick(now: start.addingTimeInterval(1500 + 900)))
         XCTAssertEqual(timer.phase, .focus)
         XCTAssertTrue(timer.isRunning)

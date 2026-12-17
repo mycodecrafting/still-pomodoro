@@ -1,6 +1,6 @@
 import AppKit
-import SwiftUI
 import Combine
+import SwiftUI
 import UserNotifications
 
 @main
@@ -11,8 +11,12 @@ struct StillApp: App {
     let model = AppModel.shared
     @AppStorage("menuBar") private var menuBar = true
     var body: some Scene {
-        MenuBarExtra(isInserted: $menuBar) { TimerMenu(model: model) } label: { StatusLabel(model: model) }
-            .menuBarExtraStyle(.menu)
+        MenuBarExtra(isInserted: $menuBar) {
+            TimerMenu(model: model)
+        } label: {
+            StatusLabel(model: model)
+        }
+        .menuBarExtraStyle(.menu)
     }
 }
 
@@ -30,14 +34,26 @@ final class AppModel: ObservableObject {
     /// phase until the user starts it or hovers.
     var awaiting = false { willSet { if newValue != awaiting { objectWillChange.send() } } }
     @Published var edge = UserDefaults.standard.string(forKey: "edge") ?? "Right" {
-        didSet { UserDefaults.standard.set(edge, forKey: "edge"); lastInteraction = Date(); reposition?() }
+        didSet {
+            UserDefaults.standard.set(edge, forKey: "edge")
+            lastInteraction = Date()
+            reposition?()
+        }
     }
     @Published var screenID = UserDefaults.standard.string(forKey: "screen") ?? "" {
-        didSet { UserDefaults.standard.set(screenID, forKey: "screen"); lastInteraction = Date(); reposition?() }
+        didSet {
+            UserDefaults.standard.set(screenID, forKey: "screen")
+            lastInteraction = Date()
+            reposition?()
+        }
     }
     @Published var screens: [NSScreen] = NSScreen.screens
     @Published var offset = min(0.9, max(0.1, UserDefaults.standard.object(forKey: "offset") as? Double ?? 0.75)) {
-        didSet { UserDefaults.standard.set(offset, forKey: "offset"); lastInteraction = Date(); reposition?() }
+        didSet {
+            UserDefaults.standard.set(offset, forKey: "offset")
+            lastInteraction = Date()
+            reposition?()
+        }
     }
     /// Mouse over the widget, and the last moment anything asked for attention. Both keep it unfolded.
     var hovering = false { didSet { lastInteraction = Date() } }
@@ -62,7 +78,9 @@ final class AppModel: ObservableObject {
             // Publish only when something visible changed: never while idle, once a second while running.
             var next = self.timer
             let finished = next.tick()
-            if next.display != self.timer.display || next.phase != self.timer.phase || next.isRunning != self.timer.isRunning {
+            if next.display != self.timer.display || next.phase != self.timer.phase
+                || next.isRunning != self.timer.isRunning
+            {
                 self.timer = next
             }
             if finished {
@@ -76,20 +94,32 @@ final class AppModel: ObservableObject {
             self.onTick?()
         }
     }
-    func toggle() { timer.toggle(); lastInteraction = Date(); awaiting = false }
+    func toggle() {
+        timer.toggle()
+        lastInteraction = Date()
+        awaiting = false
+    }
     private func postNotification(for timer: TimerState) {
         let content = UNMutableNotificationContent()
         let minutes = Int(timer.duration / 60)
         if timer.phase == .focus {
             content.title = "Break over"
-            content.body = timer.isRunning ? "Focus for \(minutes) minutes has begun." : "Ready for the next \(minutes) minutes of focus?"
+            content.body =
+                timer.isRunning
+                ? "Focus for \(minutes) minutes has begun." : "Ready for the next \(minutes) minutes of focus?"
         } else {
             content.title = "Focus complete"
-            content.body = timer.isRunning ? "Breathe. Your \(minutes) minute break has begun." : "Step away and breathe for \(minutes) minutes."
+            content.body =
+                timer.isRunning
+                ? "Breathe. Your \(minutes) minute break has begun." : "Step away and breathe for \(minutes) minutes."
         }
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "still.phase", content: content, trigger: nil))
+        UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: "still.phase", content: content, trigger: nil))
     }
-    func saveDurations() { saveRhythm(); timer.reset() }
+    func saveDurations() {
+        saveRhythm()
+        timer.reset()
+    }
     func saveRhythm() {
         let defaults = UserDefaults.standard
         defaults.set(timer.focusMinutes, forKey: "focus")
@@ -118,12 +148,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     static let idleDelay: TimeInterval = 5
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
-        panel = FloatingPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        panel = FloatingPanel(
+            contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.level = .statusBar
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.isOpaque = false
         panel.backgroundColor = .clear
-        panel.hasShadow = false // The system shadow adds a light hairline along the bezel side.
+        panel.hasShadow = false  // The system shadow adds a light hairline along the bezel side.
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
         panel.contentView = NSHostingView(rootView: WidgetView(model: model))
@@ -132,33 +163,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         model.onTick = { [weak self] in self?.tick() }
         UNUserNotificationCenter.current().delegate = self
         if model.notify { UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { _, _ in } }
-        NotificationCenter.default.addObserver(self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification,
+            object: nil)
         position()
         panel.orderFrontRegardless()
     }
-    @objc func screensChanged() { model.screens = NSScreen.screens; position() }
+    @objc func screensChanged() {
+        model.screens = NSScreen.screens
+        position()
+    }
     func tick() {
         // The panel never moves; the slab slides inside it (see WidgetView) so only one animation system runs.
         if model.hovering || model.timer.isRunning { model.awaiting = false }
-        model.folded = !model.hovering && !model.awaiting && Date().timeIntervalSince(model.lastInteraction) > Self.idleDelay
+        model.folded =
+            !model.hovering && !model.awaiting && Date().timeIntervalSince(model.lastInteraction) > Self.idleDelay
     }
     /// Accessory apps count as active, so banners would otherwise be suppressed.
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
-                                            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
         completionHandler([.banner])
     }
     func position() {
-        guard let screen = NSScreen.screens.first(where: { AppModel.id($0) == model.screenID }) ?? NSScreen.screens.first else { return }
-        let frame = Attachment.frame(edge: model.edge, screen: screen.frame, offset: model.offset,
-                                     topLeft: screen.auxiliaryTopLeftArea, topRight: screen.auxiliaryTopRightArea)
+        guard
+            let screen = NSScreen.screens.first(where: { AppModel.id($0) == model.screenID }) ?? NSScreen.screens.first
+        else { return }
+        let frame = Attachment.frame(
+            edge: model.edge, screen: screen.frame, offset: model.offset,
+            topLeft: screen.auxiliaryTopLeftArea, topRight: screen.auxiliaryTopRightArea)
         panel.setFrame(frame, display: true)
     }
     func openSettings() {
         if settingsWindow == nil {
             let hosting = NSHostingView(rootView: SettingsView(model: model))
             let fitting = hosting.fittingSize
-            let window = NSWindow(contentRect: NSRect(origin: .zero, size: fitting),
-                                  styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
+            let window = NSWindow(
+                contentRect: NSRect(origin: .zero, size: fitting),
+                styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered,
+                defer: false)
             window.contentMinSize = NSSize(width: fitting.width, height: 420)
             window.contentMaxSize = NSSize(width: fitting.width, height: fitting.height)
             window.title = "Still"
@@ -183,10 +227,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 // Physical screen coordinates keep the attachment flush, including beside the Dock/menu bar.
 enum Attachment {
     static func isVertical(_ edge: String) -> Bool { edge == "Left" || edge == "Right" }
-    static func size(_ edge: String) -> NSSize { isVertical(edge) ? NSSize(width: 64, height: 224) : NSSize(width: 248, height: 52) }
+    static func size(_ edge: String) -> NSSize {
+        isVertical(edge) ? NSSize(width: 64, height: 224) : NSSize(width: 248, height: 52)
+    }
     /// How much of the slab stays out when folded into its edge.
     static let peek: CGFloat = 10
-    static func frame(edge: String, screen: NSRect, offset: Double, topLeft: NSRect? = nil, topRight: NSRect? = nil) -> NSRect {
+    static func frame(edge: String, screen: NSRect, offset: Double, topLeft: NSRect? = nil, topRight: NSRect? = nil)
+        -> NSRect
+    {
         let size = size(edge)
         let fraction = min(0.9, max(0.1, offset))
         var x = screen.minX + (screen.width - size.width) * fraction
@@ -199,7 +247,8 @@ enum Attachment {
             // Keep the entire control out of the camera housing on notched displays.
             let safeAreas = [topLeft, topRight].compactMap { $0 }.filter { $0.width >= size.width }
             if let nearest = safeAreas.min(by: {
-                abs(min(max(x, $0.minX), $0.maxX - size.width) - x) < abs(min(max(x, $1.minX), $1.maxX - size.width) - x)
+                abs(min(max(x, $0.minX), $0.maxX - size.width) - x)
+                    < abs(min(max(x, $1.minX), $1.maxX - size.width) - x)
             }) {
                 x = min(max(x, nearest.minX), nearest.maxX - size.width)
             }
