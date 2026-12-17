@@ -26,7 +26,7 @@ STILL_BUILD_DIR="$out" STILL_SIGN_IDENTITY="$identity" ./scripts/build.sh
 cp scripts/dmg/background@2x.png .build/dmg/
 sips -Z 680 scripts/dmg/background@2x.png --out .build/dmg/background.png >/dev/null
 image="$out/Still.dmg"
-uvx dmgbuild==1.6.7 -D "app=$out/Still.app" -s scripts/dmg/settings.py Still "$image"
+uvx dmgbuild==2.0.0 -D "app=$out/Still.app" -s scripts/dmg/settings.py Still "$image"
 hdiutil verify -quiet "$image"
 
 if [[ -n $identity ]]; then

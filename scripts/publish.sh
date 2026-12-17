@@ -8,7 +8,7 @@ xcrun stapler validate -q "$image"
 
 mnt=$(mktemp -d)
 trap 'hdiutil detach -quiet "$mnt" 2>/dev/null || true; rmdir "$mnt"' EXIT
-hdiutil attach -quiet -nobrowse -readonly -mountpoint "$mnt" "$image"
+diskutil image attach --readOnly --nobrowse --mountPoint "$mnt" "$image" >/dev/null
 version=$(plutil -extract CFBundleShortVersionString raw "$mnt/Still.app/Contents/Info.plist")
 tag=v$version
 
