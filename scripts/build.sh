@@ -3,10 +3,12 @@ set -euo pipefail
 cd "${0:A:h:h}"
 export CLANG_MODULE_CACHE_PATH="$PWD/.build/clang-cache"
 export SWIFTPM_MODULECACHE_OVERRIDE="$PWD/.build/module-cache"
-swift build -c release --disable-sandbox --cache-path "$PWD/.build/cache"
+flags=(-c release --arch arm64 --arch x86_64 --disable-sandbox --cache-path "$PWD/.build/cache")
+swift build "${flags[@]}"
+bin=$(swift build "${flags[@]}" --show-bin-path)
 app="${STILL_BUILD_DIR:-$PWD/dist}/Still.app"
 mkdir -p "$app/Contents/MacOS"
-cp .build/release/Still "$app/Contents/MacOS/Still"
+cp "$bin/Still" "$app/Contents/MacOS/Still"
 mkdir -p "$app/Contents/Resources"
 swift scripts/icon.swift "$app/Contents/Resources/AppIcon.icns"
 cat > "$app/Contents/Info.plist" <<PLIST
