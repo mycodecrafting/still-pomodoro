@@ -1,7 +1,8 @@
-import { useRef } from "react";
 import logo from "./assets/still.svg";
-import { InstallDialog } from "./InstallDialog";
 import { TimerDemo } from "./TimerDemo";
+
+// Placeholder until the notarized DMG is published.
+const dmg = "https://downloads.example.com/Still.dmg";
 
 function Brand() {
   return (
@@ -54,7 +55,7 @@ function HowItWorks() {
   );
 }
 
-function FAQ({ showInstall }: { showInstall: () => void }) {
+function FAQ() {
   return (
     <section id="faq">
       <h2>
@@ -64,11 +65,8 @@ function FAQ({ showInstall }: { showInstall: () => void }) {
         <details>
           <summary>How do I install Still?</summary>
           <p>
-            Still runs on macOS 13 or later. It’s available as Swift source, so you’ll need Xcode to build the
-            app on your Mac.{" "}
-            <button aria-haspopup="dialog" onClick={showInstall}>
-              Get the source and instructions
-            </button>
+            Still runs on macOS 13 or later. <a href={dmg}>Download the disk image</a>, open it, and drag
+            Still to Applications.
           </p>
         </details>
         <details>
@@ -104,15 +102,13 @@ function FAQ({ showInstall }: { showInstall: () => void }) {
 }
 
 export default function App() {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const showInstall = () => dialog.current?.showModal();
   const getStill = (
-    <button className="pill" aria-haspopup="dialog" onClick={showInstall}>
+    <a className="pill" href={dmg}>
       <svg aria-hidden="true">
         <use href="#apple" />
       </svg>
       Get Still for Mac
-    </button>
+    </a>
   );
 
   return (
@@ -144,12 +140,12 @@ export default function App() {
           <a href="#how">How it works</a>
           <a href="#faq">FAQ</a>
           <a href="https://github.com/mycodecrafting/still-pomodoro">GitHub</a>
-          <button className="pill" aria-haspopup="dialog" onClick={showInstall}>
+          <a className="pill" href={dmg}>
             Get Still{" "}
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M3 13 13 3M3 3h10v10" stroke="currentColor" strokeWidth="1.7" fill="none" />
             </svg>
-          </button>
+          </a>
         </nav>
       </header>
       <main>
@@ -178,13 +174,12 @@ export default function App() {
         </section>
         <TimerDemo />
         <HowItWorks />
-        <FAQ showInstall={showInstall} />
+        <FAQ />
       </main>
       <footer>
         <Brand />
         {getStill}
       </footer>
-      <InstallDialog ref={dialog} />
     </>
   );
 }

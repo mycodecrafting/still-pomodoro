@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { preview } from "vite";
 
@@ -49,22 +48,15 @@ try {
   assert(await page.isVisible(".play[aria-label='Pause timer']"));
   assert.equal(await page.locator("#timer.folded").count(), 0);
   await page.keyboard.press("Space");
-  await page.click("header [aria-haspopup=dialog]");
-  assert(await page.isVisible("dialog"));
-  const [download] = await Promise.all([page.waitForEvent("download"), page.click("dialog a[download]")]);
-  assert.deepEqual(await readFile(await download.path()), await readFile("public/Still.zip"));
-  await page.keyboard.press("Escape");
-  assert(!(await page.isVisible("dialog")));
+  const downloads = await page.$$eval("a.pill, #faq a", (links) => links.map((link) => link.href));
+  assert.equal(downloads.length, 4);
+  for (const href of downloads) assert.match(href, /\/Still\.dmg$/);
 
   await page.click('nav a[href="#how"]');
   assert.equal(await page.locator("#how article").count(), 3);
   await page.click('nav a[href="#faq"]');
   await page.click("#faq details:first-child summary");
-  for (const section of ["#faq", "footer", ".intro"]) {
-    await page.click(`${section} [aria-haspopup=dialog]`);
-    assert(await page.isVisible("dialog"));
-    await page.click("dialog [aria-label=Close]");
-  }
+  assert(await page.isVisible("#faq a"));
 } finally {
   await Promise.all([browser?.close(), server.close()]);
 }
