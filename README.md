@@ -76,3 +76,7 @@ Formatting uses the `swift format` bundled with Xcode 16 and later, configured i
 Tests cover pause/resume, sleep recovery, break cadence, auto-start, adjustable cycles, skips, reset, physical edge placement, notch avoidance, secondary display origins, and rendering all four orientations. Set `STILL_SNAPSHOTS` to an existing directory to export layout images for idle and mid-session states; SwiftUI's ImageRenderer does not capture AppKit-backed controls such as the ellipsis menu or the settings form.
 
 The restricted agent environment could compile, test, render, and verify the bundle signature, but Launch Services rejected opening the app bundle. Running the executable directly reached the event loop with system-service connection errors also reproduced by a minimal SwiftUI app. Interactive desktop behavior still needs verification by opening the bundle from Finder.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

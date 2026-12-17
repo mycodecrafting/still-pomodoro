@@ -4,7 +4,7 @@
   "packageManager": "pnpm@10.34.3",
   "type": "module",
   "scripts": {
-    "source": "cd .. && zip -q -FS web/public/Still.zip Package.swift Sources/Still/*.swift Tests/StillTests/*.swift scripts/build.sh scripts/icon.swift",
+    "source": "cd .. && zip -q -FS web/public/Still.zip LICENSE Package.swift Sources/Still/*.swift Tests/StillTests/*.swift scripts/build.sh scripts/icon.swift",
     "dev": "pnpm run source && vite",
     "build": "pnpm run source && tsc && vite build",
     "preview": "vite preview",

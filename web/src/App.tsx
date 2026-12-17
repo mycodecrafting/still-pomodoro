@@ -143,6 +143,7 @@ export default function App() {
         <nav>
           <a href="#how">How it works</a>
           <a href="#faq">FAQ</a>
+          <a href="https://github.com/mycodecrafting/still-pomodoro">GitHub</a>
           <button className="pill" aria-haspopup="dialog" onClick={showInstall}>
             Get Still{" "}
             <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -173,7 +174,7 @@ export default function App() {
             you work.
           </p>
           {getStill}
-          <small>Free · macOS 13 or later</small>
+          <small>Free and open source · macOS 13 or later</small>
         </section>
         <TimerDemo />
         <HowItWorks />

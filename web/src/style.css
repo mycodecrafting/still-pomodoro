@@ -178,6 +178,9 @@ pre { background: #eaeade; border-radius: 10px; margin: 16px 0 6px; font-size: 1
 @media (max-width: 380px) {
   nav a[href="#faq"] { display: none }
 }
+@media (max-width: 340px) {
+  nav a[href*="github.com"] { display: none }
+}
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }
   *, *::before, *::after { transition: none !important }
