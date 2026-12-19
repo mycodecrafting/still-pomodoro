@@ -53,9 +53,21 @@ Set `STILL_SNAPSHOTS` to a directory to export layout images from the tests.
 
 The release build signs, notarizes, staples, and checks Gatekeeper, then writes `dist/release/Still.dmg`. A failed build leaves the previous release in place. Publishing tags the current commit `v<version>`, pushes the tag, and creates a GitHub release with `Still.dmg` attached. The website links to the latest release's `Still.dmg`.
 
+### Mac App Store
+
+1. Install Apple Distribution and Mac Installer Distribution certificates (Xcode → Settings → Accounts → Manage Certificates).
+2. The provisioning profile is `scripts/Still.provisionprofile`. Replace it when it expires (December 2027) or the distribution certificate changes, or set `STILL_PROFILE` to use another.
+3. Build the sandboxed, signed `dist/Still.pkg`, then upload it with Transporter:
+
+   ```sh
+   make appstore VERSION=1.2.0 BUILD=1
+   ```
+
+Increase `BUILD` for every upload, even when the version is unchanged.
+
 ## Website
 
-The landing page in `web/` is React + TypeScript + Vite. It needs Node.js 22.12+ and pnpm, but not Xcode.
+The landing page in `web/` is React + TypeScript + Vite. It needs Node.js 24 and pnpm, but not Xcode.
 
 ```sh
 cd web

@@ -3,7 +3,7 @@ SWIFTPM := --disable-sandbox --cache-path $(CURDIR)/.build/cache
 export CLANG_MODULE_CACHE_PATH := $(CURDIR)/.build/clang-cache
 export SWIFTPM_MODULECACHE_OVERRIDE := $(CURDIR)/.build/module-cache
 
-.PHONY: check format lint test web app dmg release publish
+.PHONY: check format lint test web app dmg release publish appstore
 
 check: lint test web
 
@@ -33,3 +33,7 @@ release:
 
 publish:
 	./scripts/publish.sh
+
+appstore:
+	$(if $(and $(VERSION),$(BUILD)),,$(error Usage: make appstore VERSION=1.2.0 BUILD=1))
+	STILL_VERSION=$(VERSION) STILL_BUILD=$(BUILD) ./scripts/appstore.sh
