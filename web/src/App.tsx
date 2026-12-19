@@ -3,9 +3,9 @@ import { TimerDemo } from "./TimerDemo";
 
 const dmg = "https://github.com/mycodecrafting/still-pomodoro/releases/latest/download/Still.dmg";
 
-function Brand() {
+export function Brand({ href = "#top" }) {
   return (
-    <a className="brand" href="#top">
+    <a className="brand" href={href}>
       <img src={logo} alt="" />
       Still
     </a>
@@ -177,6 +177,7 @@ export default function App() {
       </main>
       <footer>
         <Brand />
+        <a href="/privacy">Privacy &amp; support</a>
         {getStill}
       </footer>
     </>

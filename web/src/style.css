@@ -120,6 +120,13 @@ details[open] summary::after { content: '−' }
 details p { padding: 0 30px 22px 0 }
 details a { text-decoration: underline; text-underline-offset: 3px }
 footer { padding: 36px 0 52px }
+footer > a:not(.brand, .pill):hover { color: var(--olive) }
+.page { max-width: 680px; margin: auto; padding: 48px 0 }
+.page h1 { font-size: clamp(48px, 7vw, 84px) }
+.page h2 { font-size: 46px; margin-top: 56px }
+.page h3 { font-size: 28px; margin: 32px 0 8px }
+.page small + p, .page h2 + p { margin-top: 20px }
+.page p a { text-decoration: underline; text-underline-offset: 3px }
 @media (max-width: 1150px) {
   .menubar span:nth-of-type(n+4) { display: none }
   .slab:not(.v) { --scale: 1.32 }

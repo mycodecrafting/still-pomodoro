@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
 
-const server = await preview({ base: "/still/", preview: { port: 0 } });
+const server = await preview({ preview: { port: 0 } });
 let browser;
 try {
   browser = await chromium.launch({ channel: "chrome" });
@@ -57,6 +57,19 @@ try {
   await page.click('nav a[href="#faq"]');
   await page.click("#faq details:first-child summary");
   assert(await page.isVisible("#faq a"));
+
+  await page.click('footer a[href="/privacy"]');
+  await page.waitForSelector("#privacy");
+  assert.match(await page.title(), /^Privacy/);
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+  }
+  assert(await page.isVisible('#support a[href$="/issues"]'));
+  await page.goto(new URL("/privacy/", page.url()).href);
+  await page.click('#support a[href$="#faq"]');
+  await page.waitForSelector(".digits");
+  await page.waitForFunction(() => scrollY > 0, null, { timeout: 5000 });
 } finally {
   await Promise.all([browser?.close(), server.close()]);
 }

@@ -75,7 +75,7 @@ pnpm install --frozen-lockfile
 pnpm dev      # local server
 pnpm lint     # Biome + tsc
 pnpm test     # production build, checked in Google Chrome
-pnpm build    # deploy web/dist/ to any path
+pnpm build    # deploy web/dist/ to a domain root, serving index.html for unknown paths
 ```
 
 ## License
